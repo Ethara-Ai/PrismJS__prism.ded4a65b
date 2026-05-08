@@ -22,34 +22,34 @@ export default {
 		 * @param {GrammarTokens} [inside]
 		 * @returns {GrammarToken}
 		 */
-		function createSection (name, inside) {
-			return {
-				pattern: RegExp(
-					/^ ?\*{3}[ \t]*<name>[ \t]*\*{3}(?:.|[\r\n](?!\*{3}))*/.source.replace(
-						/<name>/g,
-						() => name
-					),
-					'im'
-				),
-				alias: 'section',
-				inside: {
-					'section-header': {
-						pattern: /^ ?\*{3}.+?\*{3}/,
-						alias: 'keyword',
-					},
-					...inside,
-					'tag': {
-						pattern: /([\r\n](?: {2}|\t)[ \t]*)\[[-\w]+\]/,
-						lookbehind: true,
-						inside: {
-							'punctuation': /\[|\]/,
-						},
-					},
-					'variable': variable,
-					'comment': comment,
-				},
-			};
-		}
+  function createSection (name, inside) {
+  	return {
+  		pattern: RegExp(
+  			/^ ?\*{3}[ \t]*<name>[ \t]*\*{3}([\s\S]*?\*{3}|[\s\S])*/.source.replace(
+  				/<name>/g,
+  				() => name
+  			),
+  			'im'
+  		),
+  		alias: 'section',
+  		inside: {
+  			'section-header': {
+  				pattern: /^ ?\*{3}.+?\*{3}/,
+  				alias: 'keyword',
+  			},
+  			...inside,
+  			'tag': {
+  				pattern: /([\r\n](?: {2}|\t)[ \t]*)\[[-\w]+\]/,
+  				lookbehind: true,
+  				inside: {
+  					'punctuation': /\[|\]/,
+  				},
+  			},
+  			'variable': variable,
+  			'comment': comment,
+  		},
+  	};
+  }
 
 		const docTag = {
 			pattern:

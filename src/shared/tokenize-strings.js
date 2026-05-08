@@ -9,9 +9,6 @@
  * @param {(code: string) => TokenStream} tokenize
  */
 export function tokenizeStrings (tokens, tokenize) {
-	/**
-	 * @param {string} code
-	 */
 	const wrappedTokenize = code => {
 		const tokens = tokenize(code);
 		if (tokens.length === 1) {
@@ -23,9 +20,6 @@ export function tokenizeStrings (tokens, tokenize) {
 		return tokens;
 	};
 
-	/**
-	 * @param {TokenStream} tokens
-	 */
 	const walkTokens = tokens => {
 		for (let i = 0; i < tokens.length; i++) {
 			const token = tokens[i];
@@ -41,7 +35,14 @@ export function tokenizeStrings (tokens, tokenize) {
 				}
 			}
 			else if (typeof token.content === 'string') {
-				token.content = wrappedTokenize(token.content);
+				const result = wrappedTokenize(token.content);
+				if (typeof result === 'string') {
+					token.content = result;
+				}
+				else {
+					token.content = result;
+					walkTokens(token.content);
+				}
 			}
 			else {
 				walkTokens(token.content);

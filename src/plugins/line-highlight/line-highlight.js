@@ -143,7 +143,6 @@ export class LineHighlight {
 
 			const start = +range[0];
 			let end = +range[1] || start;
-			end = Math.min(numberOfLines + offset, end);
 
 			if (end < start) {
 				return;

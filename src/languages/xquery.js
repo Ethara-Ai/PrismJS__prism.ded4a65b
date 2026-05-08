@@ -82,7 +82,6 @@ function walkTokens (tokens) {
 				const next = tokens[i + 1];
 				if (next && (typeof next === 'string' || next.type === 'plain-text')) {
 					plainText += getTextContent(next);
-					tokens.splice(i + 1, 1);
 				}
 				const prev = tokens[i - 1];
 				if (prev && (typeof prev === 'string' || prev.type === 'plain-text')) {
@@ -110,90 +109,89 @@ function walkTokens (tokens) {
 export default {
 	id: 'xquery',
 	base: markup,
-	grammar ({ base }) {
-		const tag = /** @type {GrammarToken} */ (base['tag']);
-		tag.pattern =
-			/<\/?(?!\d)[^\s>\/=$<%]+(?:\s+[^\s>\/=]+(?:=(?:("|')(?:\\[\s\S]|\{(?!\{)(?:\{(?:\{[^{}]*\}|[^{}])*\}|[^{}])+\}|(?!\1)[^\\])*\1|[^\s'">=]+))?)*\s*\/?>/;
+ grammar ({ base }) {
+ 	const tag = /** @type {GrammarToken} */ (base['tag']);
+ 	tag.pattern =
+ 		/<\/?(?!\d)[^\s>\/=$<%]+(?:\s+[^\s>\/=]+(?:=(?:("|')(?:\\[\s\S]|\{(?!\{)(?:\{(?:\{[^{}]*\}|[^{}])*\}|[^{}])+\}|(?!\1)[^\\])*\1|[^\s'">=]+))?)*\s*\/?>/;
 
-		const attrValue = /** @type {GrammarToken} */ (
-			/** @type {Grammar} */ (tag.inside)['attr-value']
-		);
-		attrValue.pattern =
-			/=(?:("|')(?:\\[\s\S]|\{(?!\{)(?:\{(?:\{[^{}]*\}|[^{}])*\}|[^{}])+\}|(?!\1)[^\\])*\1|[^\s'">=]+)/;
-		const attrValueInside = /** @type {Grammar} */ (attrValue.inside);
-		attrValueInside['punctuation'] = /^="|"$/;
-		attrValueInside['expression'] = {
-			// Allow for two levels of nesting
-			pattern: /\{(?!\{)(?:\{(?:\{[^{}]*\}|[^{}])*\}|[^{}])+\}/,
-			alias: 'language-xquery',
-			inside: 'xquery',
-		};
+ 	const attrValue = /** @type {GrammarToken} */ (
+ 		/** @type {Grammar} */ (tag.inside)['attr-value']
+ 	);
+ 	attrValue.pattern =
+ 		/=(?:("|')(?:\\[\s\S]|\{(?!\{)(?:\{(?:\{[^{}]*\}|[^{}])*\}|[^{}])+\}|(?!\1)[^\\])*\1|[^\s'">=]+)/;
+ 	const attrValueInside = /** @type {Grammar} */ (attrValue.inside);
+ 	attrValueInside['punctuation'] = /^="|"$/;
+ 	attrValueInside['expression'] = {
+ 		pattern: /\{(?!\{)(?:\{(?:\{[^{}]*\}|[^{}])*\}|[^{}]|[\s\S])+\}/,
+ 		alias: 'language-xquery',
+ 		inside: 'xquery',
+ 	};
 
-		base.$tokenize = (code, grammar, Prism) => {
-			const tokens = Prism.tokenize(code, withoutTokenize(grammar));
-			walkTokens(tokens);
-			return tokens;
-		};
+ 	base.$tokenize = (code, grammar, Prism) => {
+ 		const tokens = Prism.tokenize(code, withoutTokenize(grammar));
+ 		walkTokens(tokens);
+ 		return tokens;
+ 	};
 
-		return {
-			'xquery-comment': {
-				pattern: /\(:[\s\S]*?:\)/,
-				greedy: true,
-				alias: 'comment',
-			},
-			'string': {
-				pattern: /(["'])(?:\1\1|(?!\1)[\s\S])*\1/,
-				greedy: true,
-			},
-			'extension': {
-				pattern: /\(#.+?#\)/,
-				alias: 'symbol',
-			},
-			'variable': /\$[-\w:]+/,
-			'axis': {
-				pattern:
-					/(^|[^-])(?:ancestor(?:-or-self)?|attribute|child|descendant(?:-or-self)?|following(?:-sibling)?|parent|preceding(?:-sibling)?|self)(?=::)/,
-				lookbehind: true,
-				alias: 'operator',
-			},
-			'keyword-operator': {
-				pattern:
-					/(^|[^:-])\b(?:and|castable as|div|eq|except|ge|gt|idiv|instance of|intersect|is|le|lt|mod|ne|or|union)\b(?=$|[^:-])/,
-				lookbehind: true,
-				alias: 'operator',
-			},
-			'keyword': {
-				pattern:
-					/(^|[^:-])\b(?:as|ascending|at|base-uri|boundary-space|case|cast as|collation|construction|copy-namespaces|declare|default|descending|else|empty (?:greatest|least)|encoding|every|external|for|function|if|import|in|inherit|lax|let|map|module|namespace|no-inherit|no-preserve|option|order(?: by|ed|ing)?|preserve|return|satisfies|schema|some|stable|strict|strip|then|to|treat as|typeswitch|unordered|validate|variable|version|where|xquery)\b(?=$|[^:-])/,
-				lookbehind: true,
-			},
-			'function': /[\w-]+(?::[\w-]+)*(?=\s*\()/,
-			'xquery-element': {
-				pattern: /(element\s+)[\w-]+(?::[\w-]+)*/,
-				lookbehind: true,
-				alias: 'tag',
-			},
-			'xquery-attribute': {
-				pattern: /(attribute\s+)[\w-]+(?::[\w-]+)*/,
-				lookbehind: true,
-				alias: 'attr-name',
-			},
-			'builtin': {
-				pattern:
-					/(^|[^:-])\b(?:attribute|comment|document|element|processing-instruction|text|xs:(?:ENTITIES|ENTITY|ID|IDREFS?|NCName|NMTOKENS?|NOTATION|Name|QName|anyAtomicType|anyType|anyURI|base64Binary|boolean|byte|date|dateTime|dayTimeDuration|decimal|double|duration|float|gDay|gMonth|gMonthDay|gYear|gYearMonth|hexBinary|int|integer|language|long|negativeInteger|nonNegativeInteger|nonPositiveInteger|normalizedString|positiveInteger|short|string|time|token|unsigned(?:Byte|Int|Long|Short)|untyped(?:Atomic)?|yearMonthDuration))\b(?=$|[^:-])/,
-				lookbehind: true,
-			},
-			'number': /\b\d+(?:\.\d+)?(?:E[+-]?\d+)?/,
-			'operator': [
-				/[+*=?|@]|\.\.?|:=|!=|<[=<]?|>[=>]?/,
-				{
-					pattern: /(\s)-(?=\s)/,
-					lookbehind: true,
-				},
-			],
-			'punctuation': /[[\](){},;:/]/,
-		};
-	},
+ 	return {
+ 		'xquery-comment': {
+ 			pattern: /\(:[\s\S]*?:\)/,
+ 			greedy: true,
+ 			alias: 'comment',
+ 		},
+ 		'string': {
+ 			pattern: /(["'])(?:\1\1|(?!\1)[\s\S])*\1/,
+ 			greedy: true,
+ 		},
+ 		'extension': {
+ 			pattern: /\(#.+?#\)/,
+ 			alias: 'symbol',
+ 		},
+ 		'variable': /\$[-\w:]+/,
+ 		'axis': {
+ 			pattern:
+ 				/(^|[^-])(?:ancestor(?:-or-self)?|attribute|child|descendant(?:-or-self)?|following(?:-sibling)?|parent|preceding(?:-sibling)?|self)(?=::)/,
+ 			lookbehind: true,
+ 			alias: 'operator',
+ 		},
+ 		'keyword-operator': {
+ 			pattern:
+ 				/(^|[^:-])\b(?:and|castable as|div|eq|except|ge|gt|idiv|instance of|intersect|is|le|lt|mod|ne|or|union)\b(?=$|[^:-])/,
+ 			lookbehind: true,
+ 			alias: 'operator',
+ 		},
+ 		'keyword': {
+ 			pattern:
+ 				/(^|[^:-])\b(?:as|ascending|at|base-uri|boundary-space|case|cast as|collation|construction|copy-namespaces|declare|default|descending|else|empty (?:greatest|least)|encoding|every|external|for|function|if|import|in|inherit|lax|let|map|module|namespace|no-inherit|no-preserve|option|order(?: by|ed|ing)?|preserve|return|satisfies|schema|some|stable|strict|strip|then|to|treat as|typeswitch|unordered|validate|variable|version|where|xquery)\b(?=$|[^:-])/,
+ 			lookbehind: true,
+ 		},
+ 		'function': /[\w-]+(?::[\w-]+)*(?=\s*\()/,
+ 		'xquery-element': {
+ 			pattern: /(element\s+)[\w-]+(?::[\w-]+)*/,
+ 			lookbehind: true,
+ 			alias: 'tag',
+ 		},
+ 		'xquery-attribute': {
+ 			pattern: /(attribute\s+)[\w-]+(?::[\w-]+)*/,
+ 			lookbehind: true,
+ 			alias: 'attr-name',
+ 		},
+ 		'builtin': {
+ 			pattern:
+ 				/(^|[^:-])\b(?:attribute|comment|document|element|processing-instruction|text|xs:(?:ENTITIES|ENTITY|ID|IDREFS?|NCName|NMTOKENS?|NOTATION|Name|QName|anyAtomicType|anyType|anyURI|base64Binary|boolean|byte|date|dateTime|dayTimeDuration|decimal|double|duration|float|gDay|gMonth|gMonthDay|gYear|gYearMonth|hexBinary|int|integer|language|long|negativeInteger|nonNegativeInteger|nonPositiveInteger|normalizedString|positiveInteger|short|string|time|token|unsigned(?:Byte|Int|Long|Short)|untyped(?:Atomic)?|yearMonthDuration))\b(?=$|[^:-])/,
+ 			lookbehind: true,
+ 		},
+ 		'number': /\b\d+(?:\.\d+)?(?:E[+-]?\d+)?/,
+ 		'operator': [
+ 			/[+*=?|@]|\.\.?|:=|!=|<[=<]?|>[=>]?/,
+ 			{
+ 				pattern: /(\s)-(?=\s)/,
+ 				lookbehind: true,
+ 			},
+ 		],
+ 		'punctuation': /[[\](){},;:/]/,
+ 	};
+ },
 };
 
 /**

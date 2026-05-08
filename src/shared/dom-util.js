@@ -11,8 +11,9 @@ const lang = /(?:^|\s)lang(?:uage)?-([\w-]+)(?=\s|$)/i;
 export function getLanguage (element) {
 	/** @type {Element | null} */
 	let e = element;
+	const langPattern = /(?:^|\s)(?:lang|language)-(\w+(?:\s*\w*)*)/;
 	for (; e; e = e.parentElement) {
-		const m = lang.exec(e.className);
+		const m = langPattern.exec(e.className);
 		if (m) {
 			return m[1].toLowerCase();
 		}

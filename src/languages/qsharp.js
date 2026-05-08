@@ -60,9 +60,10 @@ export default {
 		 * @param {string} words
 		 * @returns {string}
 		 */
-		function keywordsToPattern (words) {
-			return '\\b(?:' + words.trim().replace(/ /g, '|') + ')\\b';
-		}
+  function keywordsToPattern (words) {
+  	var normalized = words.replace(/^\s+|\s+$/g, '').replace(/(\s+\S*)*\s+/g, '|');
+  	return '\\b(?:' + normalized + ')\\b';
+  }
 		const keywords = RegExp(keywordsToPattern(keywordKinds.type + ' ' + keywordKinds.other));
 
 		// types

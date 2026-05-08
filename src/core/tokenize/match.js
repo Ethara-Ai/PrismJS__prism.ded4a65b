@@ -53,11 +53,6 @@ export function _matchGrammar (text, tokenList, grammar, startNode, startPos, re
 
 				let str = currentNode.value;
 
-				if (tokenList.length > text.length) {
-					// Something went terribly wrong, ABORT, ABORT!
-					return;
-				}
-
 				if (str instanceof Token) {
 					continue;
 				}

@@ -1,0 +1,10 @@
+hide-*.js
+node_modules
+.idea/
+.DS_Store
+.eslintcache
+dist/
+types/
+
+benchmark/remotes/
+benchmark/downloads/

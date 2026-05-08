@@ -1,0 +1,109 @@
+auto
+autobind
+case
+class
+codata
+constructor
+corecord
+covering
+data
+default
+do
+dsl
+else
+export
+failing
+forall
+if
+implementation
+implicit
+import
+impossible
+in
+infix
+infixl
+infixr
+instance
+interface
+let
+module
+mutual
+namespace
+of
+open
+parameters
+partial
+postulate
+prefix
+private
+proof
+public
+quoteGoal
+record
+rewrite
+syntax
+then
+total
+typebind
+using
+where
+with
+
+----------------------------------------------------
+
+[
+	["keyword", "auto"],
+	["keyword", "autobind"],
+	["keyword", "case"],
+	["keyword", "class"],
+	["keyword", "codata"],
+	["keyword", "constructor"],
+	["keyword", "corecord"],
+	["keyword", "covering"],
+	["keyword", "data"],
+	["keyword", "default"],
+	["keyword", "do"],
+	["keyword", "dsl"],
+	["keyword", "else"],
+	["keyword", "export"],
+	["keyword", "failing"],
+	["keyword", "forall"],
+	["keyword", "if"],
+	["keyword", "implementation"],
+	["keyword", "implicit"],
+	["keyword", "import"],
+	["keyword", "impossible"],
+	["keyword", "in"],
+	["keyword", "infix"],
+	["keyword", "infixl"],
+	["keyword", "infixr"],
+	["keyword", "instance"],
+	["keyword", "interface"],
+	["keyword", "let"],
+	["keyword", "module"],
+	["keyword", "mutual"],
+	["keyword", "namespace"],
+	["keyword", "of"],
+	["keyword", "open"],
+	["keyword", "parameters"],
+	["keyword", "partial"],
+	["keyword", "postulate"],
+	["keyword", "prefix"],
+	["keyword", "private"],
+	["keyword", "proof"],
+	["keyword", "public"],
+	["keyword", "quoteGoal"],
+	["keyword", "record"],
+	["keyword", "rewrite"],
+	["keyword", "syntax"],
+	["keyword", "then"],
+	["keyword", "total"],
+	["keyword", "typebind"],
+	["keyword", "using"],
+	["keyword", "where"],
+	["keyword", "with"]
+]
+
+----------------------------------------------------
+
+Checks for keywords.

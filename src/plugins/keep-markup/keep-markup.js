@@ -83,17 +83,18 @@ const Self = {
 				/**
 				 * @param {Element} element
 				 */
-				function processChildren (element) {
-					for (let i = 0, l = element.childNodes.length; i < l; i++) {
-						const child = element.childNodes[i];
-						if (isElement(child)) {
-							processElement(child);
-						}
-						else if (isText(child)) {
-							pos += child.data.length;
-						}
-					}
-				}
+    function processChildren (element) {
+    	for (let i = 0, l = element.childNodes.length; i < l; i++) {
+    		const child = element.childNodes[i];
+    		if (isElement(child)) {
+    			processElement(child);
+    			processChildren(child);
+    		}
+    		else if (isText(child)) {
+    			pos += child.data.length;
+    		}
+    	}
+    }
 				processChildren(env.element);
 
 				if (data.length) {

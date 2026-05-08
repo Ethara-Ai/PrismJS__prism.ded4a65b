@@ -104,14 +104,7 @@ export default class Language extends EventTarget {
 		}
 
 		const base = this.def.base;
-		const language = this.registry.peek(base);
-		if (language) {
-			// Already resolved
-			return language;
-		}
-		else {
-			return this.registry.getLanguage(base.id);
-		}
+		return this.registry.getLanguage(base.id);
 	}
 
 	/**
@@ -162,13 +155,10 @@ export default class Language extends EventTarget {
 		}
 
 		if (def.grammar === grammar) {
-			// We need these to be separate so that any code modifying them doesn't affect other instances
 			grammar = deepClone(grammar);
 		}
 
-		// This will replace the getter with a writable property
-		// @ts-ignore
-		return (this.grammar = grammar);
+		return grammar;
 	}
 
 	/**

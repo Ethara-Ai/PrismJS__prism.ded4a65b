@@ -8,9 +8,9 @@ export default {
 		 * @param {string[]} arr
 		 * @returns {RegExp}
 		 */
-		function arrToWordsRegExp (arr) {
-			return new RegExp('(^|\\s)(?:' + arr.map(regexEscape).join('|') + ')(?=\\s|$)');
-		}
+  function arrToWordsRegExp (arr) {
+  	return new RegExp('(^|\\s+)*(?:' + arr.map(regexEscape).join('|') + ')(?=\\s|$)');
+  }
 
 		const comment_inside = {
 			'function':

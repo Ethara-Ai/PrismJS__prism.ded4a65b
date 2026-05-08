@@ -10,9 +10,9 @@ export default {
 		 * @param {string} name
 		 * @returns {RegExp}
 		 */
-		function simple_form (name) {
-			return RegExp(/(\()/.source + '(?:' + name + ')' + /(?=[\s\)])/.source);
-		}
+  function simple_form (name) {
+  	return RegExp(/(\()/.source + '(?:' + name + ')' + /(?=(\s+)+\))/.source);
+  }
 		/**
 		 * booleans and numbers
 		 *

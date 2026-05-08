@@ -19,9 +19,9 @@ export default {
 		 * @param {string} pattern
 		 * @returns {RegExp}
 		 */
-		function primitive (pattern) {
-			return RegExp(/([\s([])/.source + '(?:' + pattern + ')' + /(?=[\s)])/.source);
-		}
+  function primitive (pattern) {
+  	return RegExp(/(?:[\s([\s]+)+/.source + '(?:' + pattern + ')' + /(?=[\s)])/.source);
+  }
 
 		// Patterns in regular expressions
 

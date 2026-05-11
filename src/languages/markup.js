@@ -15,7 +15,7 @@ import xml from './xml.js';
 function inlineEmbedded (tagName, lang) {
 	return {
 		pattern: RegExp(
-			/(<__[^>]*>)(?:<!\[CDATA\[(?:[^\]]|\](?!\]>))*\]\]>|(?!<!\[CDATA\[)[\s\S])*?(?=<\/__>)/.source.replace(
+			/(<__[^>]*>)(?:<!\[CDATA\[(?:[^\]]|\](?!\]>))*\]\]>|(?!<!\[CDATA\[)(?:[^<]|<(?!\/__>))+)*?(?=<\/__>)/.source.replace(
 				/__/g,
 				() => tagName
 			),

@@ -108,148 +108,147 @@ export class LineHighlight {
 	 * @param {string | null} [lines]
 	 * @param {string} [classes='']
 	 */
-	highlightLines (pre, lines, classes = '') {
-		lines = typeof lines === 'string' ? lines : pre.getAttribute('data-line') || '';
+ highlightLines (pre, lines, classes = '') {
+ 	lines = typeof lines === 'string' ? lines : pre.getAttribute('data-line') || '';
 
-		const ranges = lines.replace(/\s+/g, '').split(',').filter(Boolean);
-		const offset = Number(pre.getAttribute('data-line-offset')) || 0;
+ 	const ranges = lines.replace(/\s+/g, '').split(',').filter(Boolean);
+ 	const offset = Number(pre.getAttribute('data-line-offset')) || 0;
 
-		const parseMethod = isLineHeightRounded() ? parseInt : parseFloat;
-		const lineHeight = parseMethod(getComputedStyle(pre).lineHeight);
-		const hasLineNumbers = isActive(pre, LINE_NUMBERS_CLASS);
-		const codeElement = pre.querySelector('code');
-		const parentElement = hasLineNumbers ? pre : codeElement || pre;
-		/** @type {(function():void)[]} */
-		const mutateActions = [];
-		const lineBreakMatch = codeElement?.textContent?.match(NEW_LINE_EXP);
-		const numberOfLines = lineBreakMatch ? lineBreakMatch.length + 1 : 1;
-		/**
-		 * The top offset between the content box of the <code> element and the content box of the parent element of
-		 * the line highlight element (either `<pre>` or `<code>`).
-		 *
-		 * This offset might not be zero for some themes where the <code> element has a top margin. Some plugins
-		 * (or users) might also add element above the <code> element. Because the line highlight is aligned relative
-		 * to the <pre> element, we have to take this into account.
-		 *
-		 * This offset will be 0 if the parent element of the line highlight element is the `<code>` element.
-		 */
-		const codePreOffset =
-			!codeElement || parentElement === codeElement
-				? 0
-				: getContentBoxTopOffset(pre, codeElement);
+ 	const parseMethod = isLineHeightRounded() ? parseInt : parseFloat;
+ 	const lineHeight = parseMethod(getComputedStyle(pre).lineHeight);
+ 	const hasLineNumbers = isActive(pre, LINE_NUMBERS_CLASS);
+ 	const codeElement = pre.querySelector('code');
+ 	const parentElement = hasLineNumbers ? pre : codeElement || pre;
+ 	/** @type {(function():void)[]} */
+ 	const mutateActions = [];
+ 	const lineBreakMatch = codeElement?.textContent?.match(NEW_LINE_EXP);
+ 	const numberOfLines = lineBreakMatch ? lineBreakMatch.length + 1 : 1;
+ 	/**
+ 	 * The top offset between the content box of the <code> element and the content box of the parent element of
+ 	 * the line highlight element (either `<pre>` or `<code>`).
+ 	 *
+ 	 * This offset might not be zero for some themes where the <code> element has a top margin. Some plugins
+ 	 * (or users) might also add element above the <code> element. Because the line highlight is aligned relative
+ 	 * to the <pre> element, we have to take this into account.
+ 	 *
+ 	 * This offset will be 0 if the parent element of the line highlight element is the `<code>` element.
+ 	 */
+ 	const codePreOffset =
+ 		!codeElement || parentElement === codeElement
+ 			? 0
+ 			: getContentBoxTopOffset(pre, codeElement);
 
-		ranges.forEach(currentRange => {
-			const range = currentRange.split('-');
+ 	ranges.forEach(currentRange => {
+ 		const range = currentRange.split('-');
 
-			const start = +range[0];
-			let end = +range[1] || start;
-			end = Math.min(numberOfLines + offset, end);
+ 		const start = +range[0];
+ 		let end = +range[1] || start;
 
-			if (end < start) {
-				return;
-			}
+ 		if (end < start) {
+ 			return;
+ 		}
 
-			/** @type {HTMLElement} */
-			const line =
-				pre.querySelector('.line-highlight[data-range="' + currentRange + '"]') ||
-				document.createElement('div');
+ 		/** @type {HTMLElement} */
+ 		const line =
+ 			pre.querySelector('.line-highlight[data-range="' + currentRange + '"]') ||
+ 			document.createElement('div');
 
-			mutateActions.push(() => {
-				line.setAttribute('aria-hidden', 'true');
-				line.setAttribute('data-range', currentRange);
-				line.className = classes + ' line-highlight';
-			});
+ 		mutateActions.push(() => {
+ 			line.setAttribute('aria-hidden', 'true');
+ 			line.setAttribute('data-range', currentRange);
+ 			line.className = classes + ' line-highlight';
+ 		});
 
-			// if the line-numbers plugin is enabled, then there is no reason for this plugin to display the line numbers
-			if (hasLineNumbers && this.Prism.pluginRegistry.peek('line-numbers')?.plugin) {
-				/** @type {LineNumbers} */
-				const lineNumbers = this.Prism.pluginRegistry.peek('line-numbers')?.plugin;
-				const startNode = lineNumbers.getLine(pre, start);
-				const endNode = lineNumbers.getLine(pre, end);
+ 		// if the line-numbers plugin is enabled, then there is no reason for this plugin to display the line numbers
+ 		if (hasLineNumbers && this.Prism.pluginRegistry.peek('line-numbers')?.plugin) {
+ 			/** @type {LineNumbers} */
+ 			const lineNumbers = this.Prism.pluginRegistry.peek('line-numbers')?.plugin;
+ 			const startNode = lineNumbers.getLine(pre, start);
+ 			const endNode = lineNumbers.getLine(pre, end);
 
-				if (startNode) {
-					const top = `${startNode.offsetTop + codePreOffset}px`;
-					mutateActions.push(() => {
-						line.style.top = top;
-					});
-				}
+ 			if (startNode) {
+ 				const top = `${startNode.offsetTop + codePreOffset}px`;
+ 				mutateActions.push(() => {
+ 					line.style.top = top;
+ 				});
+ 			}
 
-				if (startNode && endNode) {
-					const height = `${endNode.offsetTop - startNode.offsetTop + endNode.offsetHeight}px`;
-					mutateActions.push(() => {
-						line.style.height = height;
-					});
-				}
-			}
-			else {
-				mutateActions.push(() => {
-					line.setAttribute('data-start', String(start));
+ 			if (startNode && endNode) {
+ 				const height = `${endNode.offsetTop - startNode.offsetTop + endNode.offsetHeight}px`;
+ 				mutateActions.push(() => {
+ 					line.style.height = height;
+ 				});
+ 			}
+ 		}
+ 		else {
+ 			mutateActions.push(() => {
+ 				line.setAttribute('data-start', String(start));
 
-					if (end > start) {
-						line.setAttribute('data-end', String(end));
-					}
+ 				if (end > start) {
+ 					line.setAttribute('data-end', String(end));
+ 				}
 
-					line.style.top = `${(start - offset - 1) * lineHeight + codePreOffset}px`;
+ 				line.style.top = `${(start - offset - 1) * lineHeight + codePreOffset}px`;
 
-					line.textContent = new Array(end - start + 2).join(' \n');
-				});
-			}
+ 				line.textContent = new Array(end - start + 2).join(' \n');
+ 			});
+ 		}
 
-			mutateActions.push(() => {
-				line.style.width = `${pre.scrollWidth}px`;
-			});
+ 		mutateActions.push(() => {
+ 			line.style.width = `${pre.scrollWidth}px`;
+ 		});
 
-			mutateActions.push(() => {
-				// allow this to play nicely with the line-numbers plugin
-				// need to attack to pre as when line-numbers is enabled, the code tag is relatively which screws up the positioning
-				parentElement.appendChild(line);
-			});
-		});
+ 		mutateActions.push(() => {
+ 			// allow this to play nicely with the line-numbers plugin
+ 			// need to attack to pre as when line-numbers is enabled, the code tag is relatively which screws up the positioning
+ 			parentElement.appendChild(line);
+ 		});
+ 	});
 
-		const id = pre.id;
-		if (
-			hasLineNumbers &&
-			this.Prism.pluginRegistry.peek('line-numbers')?.plugin &&
-			isActive(pre, LINKABLE_LINE_NUMBERS_CLASS) &&
-			id
-		) {
-			// This implements linkable line numbers. Linkable line numbers use Line Highlight to create a link to a
-			// specific line. For this to work, the pre element has to:
-			//  1) have line numbers,
-			//  2) have the `linkable-line-numbers` class or an ascendant that has that class, and
-			//  3) have an id.
+ 	const id = pre.id;
+ 	if (
+ 		hasLineNumbers &&
+ 		this.Prism.pluginRegistry.peek('line-numbers')?.plugin &&
+ 		isActive(pre, LINKABLE_LINE_NUMBERS_CLASS) &&
+ 		id
+ 	) {
+ 		// This implements linkable line numbers. Linkable line numbers use Line Highlight to create a link to a
+ 		// specific line. For this to work, the pre element has to:
+ 		//  1) have line numbers,
+ 		//  2) have the `linkable-line-numbers` class or an ascendant that has that class, and
+ 		//  3) have an id.
 
-			if (!hasClass(pre, LINKABLE_LINE_NUMBERS_CLASS)) {
-				// add class to pre
-				mutateActions.push(() => {
-					pre.classList.add(LINKABLE_LINE_NUMBERS_CLASS);
-				});
-			}
+ 		if (!hasClass(pre, LINKABLE_LINE_NUMBERS_CLASS)) {
+ 			// add class to pre
+ 			mutateActions.push(() => {
+ 				pre.classList.add(LINKABLE_LINE_NUMBERS_CLASS);
+ 			});
+ 		}
 
-			const start = parseInt(pre.getAttribute('data-start') || '1');
+ 		const start = parseInt(pre.getAttribute('data-start') || '1');
 
-			// iterate all line number spans
-			/** @type {LineNumbers} */
-			const lineNumbers = this.Prism.pluginRegistry.peek('line-numbers')?.plugin;
-			lineNumbers.getLines(pre)?.forEach((lineSpan, i) => {
-				const lineNumber = i + start;
-				lineSpan.onclick = () => {
-					const hash = `${id}.${lineNumber}`;
+ 		// iterate all line number spans
+ 		/** @type {LineNumbers} */
+ 		const lineNumbers = this.Prism.pluginRegistry.peek('line-numbers')?.plugin;
+ 		lineNumbers.getLines(pre)?.forEach((lineSpan, i) => {
+ 			const lineNumber = i + start;
+ 			lineSpan.onclick = () => {
+ 				const hash = `${id}.${lineNumber}`;
 
-					// this will prevent scrolling since the span is obviously in view
-					this.scrollIntoView = false;
-					location.hash = hash;
-					setTimeout(() => {
-						this.scrollIntoView = true;
-					}, 1);
-				};
-			});
-		}
+ 				// this will prevent scrolling since the span is obviously in view
+ 				this.scrollIntoView = false;
+ 				location.hash = hash;
+ 				setTimeout(() => {
+ 					this.scrollIntoView = true;
+ 				}, 1);
+ 			};
+ 		});
+ 	}
 
-		return function () {
-			mutateActions.forEach(callFunction);
-		};
-	}
+ 	return function () {
+ 		mutateActions.forEach(callFunction);
+ 	};
+ }
 }
 
 /** @type {import('../../types.d.ts').PluginProto<'line-highlight'>} */

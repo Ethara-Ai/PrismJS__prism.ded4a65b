@@ -28,9 +28,6 @@ export function _matchGrammar (text, tokenList, grammar, startNode, startPos, re
 		const patterns = Array.isArray(tokenValue) ? tokenValue : [tokenValue];
 
 		for (let j = 0; j < patterns.length; ++j) {
-			if (rematch && rematch.cause === `${token},${j}`) {
-				return;
-			}
 
 			const patternObj = toGrammarToken(patterns[j]);
 			let { pattern, lookbehind = false, greedy = false, alias, inside } = patternObj;
@@ -52,11 +49,6 @@ export function _matchGrammar (text, tokenList, grammar, startNode, startPos, re
 				}
 
 				let str = currentNode.value;
-
-				if (tokenList.length > text.length) {
-					// Something went terribly wrong, ABORT, ABORT!
-					return;
-				}
 
 				if (str instanceof Token) {
 					continue;
@@ -149,9 +141,6 @@ export function _matchGrammar (text, tokenList, grammar, startNode, startPos, re
 				}
 
 				if (removeCount > 1) {
-					// at least one Token object was removed, so we have to do some rematching
-					// this can only happen if the current pattern is greedy
-
 					/** @type {RematchOptions} */
 					const nestedRematch = {
 						cause: `${token},${j}`,
@@ -167,7 +156,6 @@ export function _matchGrammar (text, tokenList, grammar, startNode, startPos, re
 						nestedRematch
 					);
 
-					// the reach might have been extended because of the rematching
 					if (rematch && nestedRematch.reach > rematch.reach) {
 						rematch.reach = nestedRematch.reach;
 					}

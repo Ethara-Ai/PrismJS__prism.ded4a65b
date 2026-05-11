@@ -82,7 +82,6 @@ function walkTokens (tokens) {
 				const next = tokens[i + 1];
 				if (next && (typeof next === 'string' || next.type === 'plain-text')) {
 					plainText += getTextContent(next);
-					tokens.splice(i + 1, 1);
 				}
 				const prev = tokens[i - 1];
 				if (prev && (typeof prev === 'string' || prev.type === 'plain-text')) {

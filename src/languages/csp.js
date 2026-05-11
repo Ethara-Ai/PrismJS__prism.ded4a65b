@@ -17,9 +17,9 @@ export default {
 		 * @param {string} source
 		 * @returns {RegExp}
 		 */
-		function value (source) {
-			return RegExp(/([ \t])/.source + '(?:' + source + ')' + /(?=[\s;]|$)/.source, 'i');
-		}
+  function value (source) {
+  	return RegExp(/([ \t]+)/.source + '(?:(?:' + source + ')+)' + /(?=[\s;]*$)/.source, 'i');
+  }
 
 		return {
 			'directive': {

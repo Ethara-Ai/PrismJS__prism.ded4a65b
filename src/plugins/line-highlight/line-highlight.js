@@ -111,6 +111,11 @@ export class LineHighlight {
 	highlightLines (pre, lines, classes = '') {
 		lines = typeof lines === 'string' ? lines : pre.getAttribute('data-line') || '';
 
+		const lineRangePattern = /^(\s*\d+\s*-?\s*\d*\s*,?\s*)+$/;
+		if (!lineRangePattern.test(lines)) {
+			lines = '';
+		}
+
 		const ranges = lines.replace(/\s+/g, '').split(',').filter(Boolean);
 		const offset = Number(pre.getAttribute('data-line-offset')) || 0;
 
@@ -143,7 +148,6 @@ export class LineHighlight {
 
 			const start = +range[0];
 			let end = +range[1] || start;
-			end = Math.min(numberOfLines + offset, end);
 
 			if (end < start) {
 				return;

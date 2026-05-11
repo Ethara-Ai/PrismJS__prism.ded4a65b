@@ -40,8 +40,7 @@ function walkTokens (tokens) {
 						openedTags.length > 0 &&
 						openedTags[openedTags.length - 1].tagName === stringifyToken(nestedTag)
 					) {
-						// Pop matching opening tag
-						openedTags.pop();
+						openedTags[openedTags.length - 1].openedBraces = 0;
 					}
 				}
 				else {
@@ -114,75 +113,83 @@ function walkTokens (tokens) {
 export default {
 	id: 'jsx',
 	require: [markup, javascript],
-	grammar ({ extend }) {
-		const space = /(?:\s|\/\/.*(?!.)|\/\*(?:[^*]|\*(?!\/))\*\/)/.source;
-		const braces = /(?:\{(?:\{(?:\{[^{}]*\}|[^{}])*\}|[^{}])*\})/.source;
-		let spread = /(?:\{<S>*\.{3}(?:[^{}]|<BRACES>)*\})/.source;
+ grammar ({ extend }) {
+ 	const space = /(?:\s|\/\/.*(?!.)|\/\*(?:[^*]|\*(?!\/))\*\/)/.source;
+ 	const braces = /(?:\{(?:\{(?:\{[^{}]*\}|[^{}])*\}|[^{}])*\})/.source;
+ 	let spread = /(?:\{<S>*\.{3}(?:[^{}]|<BRACES>)*\})/.source;
 
-		/**
-		 *
-		 * @param {string} source
-		 * @param {string} [flags]
-		 * @returns {RegExp}
-		 */
-		function re (source, flags) {
-			source = source
-				.replace(/<S>/g, () => space)
-				.replace(/<BRACES>/g, () => braces)
-				.replace(/<SPREAD>/g, () => spread);
-			return RegExp(source, flags);
-		}
+ 	/**
+ 	 *
+ 	 * @param {string} source
+ 	 * @param {string} [flags]
+ 	 * @returns {RegExp}
+ 	 */
+ 	function re (source, flags) {
+ 		source = source
+ 			.replace(/<S>/g, () => space)
+ 			.replace(/<BRACES>/g, () => braces)
+ 			.replace(/<SPREAD>/g, () => spread);
+ 		let prev = '';
+ 		while (prev !== source) {
+ 			prev = source;
+ 			source = source
+ 				.replace(/<S>/g, () => space)
+ 				.replace(/<BRACES>/g, () => braces)
+ 				.replace(/<SPREAD>/g, () => spread);
+ 		}
+ 		return RegExp(source, flags);
+ 	}
 
-		spread = re(spread).source;
+ 	spread = re(spread).source;
 
-		const javascript = extend('javascript', {});
-		const jsx = extend('markup', javascript);
+ 	const javascript = extend('javascript', {});
+ 	const jsx = extend('markup', javascript);
 
-		const tag =
-			/** @type {GrammarToken & {inside: Grammar & {tag: GrammarToken & { inside: Grammar };'attr-value': GrammarToken;};}} */ (
-				jsx.tag
-			);
-		tag.pattern = re(
-			/<\/?(?:[\w.:-]+(?:<S>+(?:[\w.:$-]+(?:=(?:"(?:\\[\s\S]|[^\\"])*"|'(?:\\[\s\S]|[^\\'])*'|[^\s{'"/>=]+|<BRACES>))?|<SPREAD>))*<S>*\/?)?>/
-				.source
-		);
+ 	const tag =
+ 		/** @type {GrammarToken & {inside: Grammar & {tag: GrammarToken & { inside: Grammar };'attr-value': GrammarToken;};}} */ (
+ 			jsx.tag
+ 		);
+ 	tag.pattern = re(
+ 		/<\/?(?:[\w.:-]+(?:<S>+(?:[\w.:$-]+(?:=(?:"(?:\\[\s\S]|[^\\"])*"|'(?:\\[\s\S]|[^\\'])*'|[^\s{'"/>=]+|<BRACES>))?|<SPREAD>))*<S>*\/?)?>/
+ 			.source
+ 	);
 
-		tag.inside['tag'].pattern = /^(<\/?)[^\s>\/]*/;
-		tag.inside['attr-value'].pattern =
-			/=(?!\{)(?:"(?:\\[\s\S]|[^\\"])*"|'(?:\\[\s\S]|[^\\'])*'|[^\s'">]+)/;
-		tag.inside['tag'].inside['class-name'] = /^[A-Z]\w*(?:\.[A-Z]\w*)*$/;
-		tag.inside['comment'] = javascript['comment'];
+ 	tag.inside['tag'].pattern = /^(<\/?)[^\s>\/]*/;
+ 	tag.inside['attr-value'].pattern =
+ 		/=(?!\{)(?:"(?:\\[\s\S]|[^\\"])*"|'(?:\\[\s\S]|[^\\'])*'|[^\s'">]+)/;
+ 	tag.inside['tag'].inside['class-name'] = /^[A-Z]\w*(?:\.[A-Z]\w*)*$/;
+ 	tag.inside['comment'] = javascript['comment'];
 
-		insertBefore(tag.inside, 'attr-name', {
-			'spread': {
-				pattern: re(/<SPREAD>/.source),
-				inside: 'jsx',
-			},
-		});
+ 	insertBefore(tag.inside, 'attr-name', {
+ 		'spread': {
+ 			pattern: re(/<SPREAD>/.source),
+ 			inside: 'jsx',
+ 		},
+ 	});
 
-		insertBefore(tag.inside, 'special-attr', {
-			'script': {
-				// Allow for two levels of nesting
-				pattern: re(/=<BRACES>/.source),
-				alias: 'language-javascript',
-				inside: /** @type {Grammar} */ ({
-					'script-punctuation': {
-						pattern: /^=(?=\{)/,
-						alias: 'punctuation',
-					},
-					$rest: /** @type {Grammar['$rest']} */ ('jsx'),
-				}),
-			},
-		});
+ 	insertBefore(tag.inside, 'special-attr', {
+ 		'script': {
+ 			// Allow for two levels of nesting
+ 			pattern: re(/=<BRACES>/.source),
+ 			alias: 'language-javascript',
+ 			inside: /** @type {Grammar} */ ({
+ 				'script-punctuation': {
+ 					pattern: /^=(?=\{)/,
+ 					alias: 'punctuation',
+ 				},
+ 				$rest: /** @type {Grammar['$rest']} */ ('jsx'),
+ 			}),
+ 		},
+ 	});
 
-		jsx.$tokenize = (code, grammar, Prism) => {
-			const tokens = Prism.tokenize(code, withoutTokenize(grammar));
-			walkTokens(tokens);
-			return tokens;
-		};
+ 	jsx.$tokenize = (code, grammar, Prism) => {
+ 		const tokens = Prism.tokenize(code, withoutTokenize(grammar));
+ 		walkTokens(tokens);
+ 		return tokens;
+ 	};
 
-		return jsx;
-	},
+ 	return jsx;
+ },
 };
 
 /**

@@ -15,7 +15,7 @@ import xml from './xml.js';
 function inlineEmbedded (tagName, lang) {
 	return {
 		pattern: RegExp(
-			/(<__[^>]*>)(?:<!\[CDATA\[(?:[^\]]|\](?!\]>))*\]\]>|(?!<!\[CDATA\[)[\s\S])*?(?=<\/__>)/.source.replace(
+			/(<__[^>]*>)(?:<!\[CDATA\[(?:[^\]]|\](?!\]>))*\]\]>|(?!<!\[CDATA\[)(?:[^<]|<(?!\/__>))+)*?(?=<\/__>)/.source.replace(
 				/__/g,
 				() => tagName
 			),
@@ -95,28 +95,26 @@ export default {
 	id: 'markup',
 	base: xml,
 	alias: ['html', 'svg', 'mathml'],
-	grammar () {
-		return {
-			$insertBefore: {
-				'cdata': {
-					'style': inlineEmbedded('style', 'css'),
-					'script': inlineEmbedded('script', 'javascript'),
-				},
-				'tag/attr-value': {
-					'special-attr': [
-						attributeEmbedded('style', 'css'),
-						// add attribute support for all DOM events.
-						// https://developer.mozilla.org/en-US/docs/Web/Events#Standard_events
-						attributeEmbedded(
-							/on(?:abort|blur|change|click|composition(?:end|start|update)|dblclick|error|focus(?:in|out)?|key(?:down|up)|load|mouse(?:down|enter|leave|move|out|over|up)|reset|resize|scroll|select|slotchange|submit|unload|wheel)/
-								.source,
-							'javascript'
-						),
-					],
-				},
-			},
-		};
-	},
+ grammar () {
+ 	return {
+ 		$insertBefore: {
+ 			'cdata': {
+ 				'style': inlineEmbedded('style', 'css'),
+ 				'script': inlineEmbedded('script', 'javascript'),
+ 			},
+ 			'tag/attr-value': {
+ 				'special-attr': [
+ 					attributeEmbedded('style', 'css'),
+ 					attributeEmbedded(
+ 						/on(?:abort|blur|change|click|(?:composit(?:ion(?:end|start|update)|ion(?:end|start|update)))+|dblclick|error|focus(?:in|out)?|key(?:down|up)|load|mouse(?:down|enter|leave|move|out|over|up)|reset|resize|scroll|select|slotchange|submit|unload|wheel)/
+ 							.source,
+ 						'javascript'
+ 					),
+ 				],
+ 			},
+ 		},
+ 	};
+ },
 };
 
 /**

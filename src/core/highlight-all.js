@@ -32,7 +32,7 @@ export function highlightAll (options = {}) {
 	prism.hooks.run('before-all-elements-highlight', env);
 
 	for (const element of env.elements) {
-		prism.highlightElement(element, { async, callback: env.callback });
+		prism.highlightElement(element, { async: true, callback: env.callback });
 	}
 }
 

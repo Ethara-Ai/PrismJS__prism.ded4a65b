@@ -7,14 +7,21 @@
 function SortedBNF (grammar) {
 	let key;
 	for (key in grammar) {
-		grammar[key] = grammar[key].replace(/<[\w\s]+>/g, key => {
-			return '(?:' + grammar[key].trim() + ')';
-		});
+		let prev;
+		do {
+			prev = grammar[key];
+			grammar[key] = grammar[key].replace(/<[\w\s]+>/g, match => {
+				let lookupKey = match.slice(1, -1).trim();
+				if (grammar[lookupKey] !== undefined) {
+					return '(?:' + grammar[lookupKey].trim() + ')';
+				}
+				return '(?:' + grammar[key].trim() + ')';
+			});
+		} while (grammar[key] !== prev);
 	}
 	if (key === undefined) {
 		throw new Error('Empty grammar');
 	}
-	// return the last item
 	return grammar[key];
 }
 

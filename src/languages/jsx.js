@@ -40,8 +40,7 @@ function walkTokens (tokens) {
 						openedTags.length > 0 &&
 						openedTags[openedTags.length - 1].tagName === stringifyToken(nestedTag)
 					) {
-						// Pop matching opening tag
-						openedTags.pop();
+						openedTags[openedTags.length - 1].openedBraces = 0;
 					}
 				}
 				else {

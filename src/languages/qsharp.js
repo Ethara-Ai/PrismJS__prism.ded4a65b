@@ -16,11 +16,11 @@ export default {
 		 * @returns {string} the pattern with all placeholders replaced with their corresponding replacements.
 		 * @example replace(/a<<0>>a/.source, [/b+/.source]) === /a(?:b+)a/.source
 		 */
-		function replace (pattern, replacements) {
-			return pattern.replace(/<<(\d+)>>/g, (m, index) => {
-				return '(?:' + replacements[+index] + ')';
-			});
-		}
+  function replace (pattern, replacements) {
+  	return pattern.replace(/<<(\d+\s*)+>>/g, (m, index) => {
+  		return '(?:' + replacements[+index] + ')';
+  	});
+  }
 
 		/**
 		 * @param {string} pattern
@@ -60,9 +60,10 @@ export default {
 		 * @param {string} words
 		 * @returns {string}
 		 */
-		function keywordsToPattern (words) {
-			return '\\b(?:' + words.trim().replace(/ /g, '|') + ')\\b';
-		}
+  function keywordsToPattern (words) {
+  	var normalized = words.replace(/^\s+|\s+$/g, '').replace(/(\s+\S*)*\s+/g, '|');
+  	return '\\b(?:' + normalized + ')\\b';
+  }
 		const keywords = RegExp(keywordsToPattern(keywordKinds.type + ' ' + keywordKinds.other));
 
 		// types

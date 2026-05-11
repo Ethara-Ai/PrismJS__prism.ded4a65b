@@ -7,9 +7,9 @@ export default {
 		 * @param {string} name
 		 * @returns {RegExp}
 		 */
-		function headerValueOf (name) {
-			return RegExp('(^(?:' + name + '):[ \t]*(?![ \t]))[^]+', 'i');
-		}
+  function headerValueOf (name) {
+  	return RegExp('(^(?:' + name + '):([ \t]*)+)[^]+', 'i');
+  }
 
 		// Create a mapping of Content-Type headers to language definitions
 		const httpLanguages = {
@@ -34,11 +34,11 @@ export default {
 		 * @param {string} contentType
 		 * @returns {string}
 		 */
-		function getSuffixPattern (contentType) {
-			const suffix = contentType.replace(/^[a-z]+\//, '');
-			const suffixPattern = '\\w+/(?:[\\w.-]+\\+)+' + suffix + '(?![+\\w.-])';
-			return '(?:' + contentType + '|' + suffixPattern + ')';
-		}
+  function getSuffixPattern (contentType) {
+  	const suffix = contentType.replace(/^([a-z]+)+\//, '');
+  	const suffixPattern = '\\w+/(?:[\\w.-]+\\+)+' + suffix + '(?![+\\w.-])';
+  	return '(?:' + contentType + '|' + suffixPattern + ')';
+  }
 
 		// Insert each content type parser that has its associated language
 		// currently loaded.

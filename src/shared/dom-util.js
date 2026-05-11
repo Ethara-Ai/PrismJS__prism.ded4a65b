@@ -11,8 +11,9 @@ const lang = /(?:^|\s)lang(?:uage)?-([\w-]+)(?=\s|$)/i;
 export function getLanguage (element) {
 	/** @type {Element | null} */
 	let e = element;
+	const langPattern = /(?:^|\s)(?:lang|language)-(\w+(?:\s*\w*)*)/;
 	for (; e; e = e.parentElement) {
-		const m = lang.exec(e.className);
+		const m = langPattern.exec(e.className);
 		if (m) {
 			return m[1].toLowerCase();
 		}
@@ -28,12 +29,8 @@ export function getLanguage (element) {
  * @returns {void}
  */
 export function setLanguage (element, language) {
-	// remove all `language-xxxx` classes
-	// (this might leave behind a leading space)
-	element.className = element.className.replace(RegExp(lang, 'gi'), '');
+	element.className = element.className.replace(RegExp('language-([a-z]+[-]?)+\\b', 'gi'), '');
 
-	// add the new `language-xxxx` class
-	// (using `classList` will automatically clean up spaces for us)
 	element.classList.add('language-' + language);
 }
 

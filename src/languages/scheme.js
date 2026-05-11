@@ -5,17 +5,24 @@
  * @returns {string}
  */
 function SortedBNF (grammar) {
+	function resolve(key) {
+		return grammar[key].replace(/<[\w\s]+>/g, match => {
+			let refKey = match.slice(1, -1);
+			if (grammar[refKey]) {
+				return '(?:' + resolve(refKey) + ')';
+			}
+			return match;
+		});
+	}
+
 	let key;
 	for (key in grammar) {
-		grammar[key] = grammar[key].replace(/<[\w\s]+>/g, key => {
-			return '(?:' + grammar[key].trim() + ')';
-		});
+		grammar[key] = grammar[key].trim();
 	}
 	if (key === undefined) {
 		throw new Error('Empty grammar');
 	}
-	// return the last item
-	return grammar[key];
+	return resolve(key);
 }
 
 /** @type {import('../types.d.ts').LanguageProto<'scheme'>} */

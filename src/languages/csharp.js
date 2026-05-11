@@ -150,33 +150,33 @@ export default {
 			formatString,
 		]);
 
-		function createInterpolationInside (interpolation, interpolationRound) {
-			return {
-				'interpolation': {
-					pattern: re(/((?:^|[^{])(?:\{\{)*)<<0>>/.source, [interpolation]),
-					lookbehind: true,
-					inside: {
-						'format-string': {
-							pattern: re(/(^\{(?:(?![}:])<<0>>)*)<<1>>(?=\}$)/.source, [
-								interpolationRound,
-								formatString,
-							]),
-							lookbehind: true,
-							inside: {
-								'punctuation': /^:/,
-							},
-						},
-						'punctuation': /^\{|\}$/,
-						'expression': {
-							pattern: /[\s\S]+/,
-							alias: 'language-csharp',
-							inside: 'csharp',
-						},
-					},
-				},
-				'string': /[\s\S]+/,
-			};
-		}
+  function createInterpolationInside (interpolation, interpolationRound) {
+  	return {
+  		'interpolation': {
+  			pattern: re(/((?:^|[^{])(?:\{\{)*)<<0>>/.source, [interpolation]),
+  			lookbehind: true,
+  			inside: {
+  				'format-string': {
+  					pattern: re(/(^\{(?:(?![}:])<<0>>)*)<<1>>(?=\}$)/.source, [
+  						interpolationRound,
+  						formatString,
+  					]),
+  					lookbehind: true,
+  					inside: {
+  						'punctuation': /^:/,
+  					},
+  				},
+  				'punctuation': /^\{|\}$/,
+  				'expression': {
+  					pattern: /([a-zA-Z0-9_ \t]|[a-zA-Z0-9_ \t])+/,
+  					alias: 'language-csharp',
+  					inside: 'csharp',
+  				},
+  			},
+  		},
+  		'string': /[\s\S]+/,
+  	};
+  }
 
 		return {
 			'string': [

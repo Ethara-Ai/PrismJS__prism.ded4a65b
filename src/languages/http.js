@@ -7,9 +7,9 @@ export default {
 		 * @param {string} name
 		 * @returns {RegExp}
 		 */
-		function headerValueOf (name) {
-			return RegExp('(^(?:' + name + '):[ \t]*(?![ \t]))[^]+', 'i');
-		}
+  function headerValueOf (name) {
+  	return RegExp('(^(?:' + name + '):([ \t]*)+)[^]+', 'i');
+  }
 
 		// Create a mapping of Content-Type headers to language definitions
 		const httpLanguages = {

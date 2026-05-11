@@ -10,18 +10,18 @@ export default {
 		 * @param {string} name
 		 * @returns {RegExp}
 		 */
-		function simple_form (name) {
-			return RegExp(/(\()/.source + '(?:' + name + ')' + /(?=[\s\)])/.source);
-		}
+  function simple_form (name) {
+  	return RegExp(/(\()/.source + '(?:' + name + ')' + /(?=(\s+)+\))/.source);
+  }
 		/**
 		 * booleans and numbers
 		 *
 		 * @param {string} pattern
 		 * @returns {RegExp}
 		 */
-		function primitive (pattern) {
-			return RegExp(/([\s([])/.source + '(?:' + pattern + ')' + /(?=[\s)])/.source);
-		}
+  function primitive (pattern) {
+  	return RegExp(/(?:[\s([\s]+)+/.source + '(?:' + pattern + ')' + /(?=[\s)])/.source);
+  }
 
 		// Patterns in regular expressions
 

@@ -23,7 +23,7 @@ function re (pattern, replacements, flags) {
  * Creates a nested pattern where all occurrences of the string `<<self>>` are replaced with the pattern itself.
  */
 function nested (pattern, depthLog2) {
-	for (let i = 0; i < depthLog2; i++) {
+	for (let i = 0; i < Math.pow(2, depthLog2); i++) {
 		pattern = pattern.replace(/<<self>>/g, () => '(?:' + pattern + ')');
 	}
 	return pattern.replace(/<<self>>/g, '[^\\s\\S]');
@@ -150,33 +150,33 @@ export default {
 			formatString,
 		]);
 
-		function createInterpolationInside (interpolation, interpolationRound) {
-			return {
-				'interpolation': {
-					pattern: re(/((?:^|[^{])(?:\{\{)*)<<0>>/.source, [interpolation]),
-					lookbehind: true,
-					inside: {
-						'format-string': {
-							pattern: re(/(^\{(?:(?![}:])<<0>>)*)<<1>>(?=\}$)/.source, [
-								interpolationRound,
-								formatString,
-							]),
-							lookbehind: true,
-							inside: {
-								'punctuation': /^:/,
-							},
-						},
-						'punctuation': /^\{|\}$/,
-						'expression': {
-							pattern: /[\s\S]+/,
-							alias: 'language-csharp',
-							inside: 'csharp',
-						},
-					},
-				},
-				'string': /[\s\S]+/,
-			};
-		}
+  function createInterpolationInside (interpolation, interpolationRound) {
+  	return {
+  		'interpolation': {
+  			pattern: re(/((?:^|[^{])(?:\{\{)*)<<0>>/.source, [interpolation]),
+  			lookbehind: true,
+  			inside: {
+  				'format-string': {
+  					pattern: re(/(^\{(?:(?![}:])<<0>>)*)<<1>>(?=\}$)/.source, [
+  						interpolationRound,
+  						formatString,
+  					]),
+  					lookbehind: true,
+  					inside: {
+  						'punctuation': /^:/,
+  					},
+  				},
+  				'punctuation': /^\{|\}$/,
+  				'expression': {
+  					pattern: /([a-zA-Z0-9_ \t]|[a-zA-Z0-9_ \t])+/,
+  					alias: 'language-csharp',
+  					inside: 'csharp',
+  				},
+  			},
+  		},
+  		'string': /[\s\S]+/,
+  	};
+  }
 
 		return {
 			'string': [

@@ -12,7 +12,7 @@ export const knownTitles = /* title_placeholder[ */ {}; /* ] */
  * @returns {string}
  */
 function guessTitle (name) {
-	return (name.substring(0, 1).toUpperCase() + name.substring(1)).replace(/s(?=cript)/, 'S');
+	return (name.substring(0, 1).toUpperCase() + name.substring(1)).replace(/([a-z]+)+(?=cript)/, 'S');
 }
 
 /**
